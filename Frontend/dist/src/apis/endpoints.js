@@ -1,4 +1,3 @@
-// Base API URL from .env
 export const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const API_ENDPOINTS = {
@@ -15,6 +14,8 @@ const API_ENDPOINTS = {
     FORGOT_PASSWORD: `${BASE_URL}/user-forgot-password`,
     CHANGE_PASSWORD: `${BASE_URL}/user-change-password`,
     REFRESH: `${BASE_URL}/token_refresh`, 
+     BOARD_LIST: `${BASE_URL}/board_list`,
+    STATE_LIST: `${BASE_URL}/state_list`
   },
 
   STUDENTS: {
@@ -31,8 +32,23 @@ const API_ENDPOINTS = {
       `${BASE_URL}/maincontent/${studentId}/${classId}`,
     SUBJECT_LIST: (studentId, classId) =>
       `${BASE_URL}/class_subject_list/${studentId}/${classId}`,
-    CLASSES_WITH_SUBJECTS: (studentId, classId) =>
-      `${BASE_URL}/classes_with_subjects/${studentId}/${classId}`,
+    SUBJECT_VIDEOS: (studentId, classId, subjectId) =>
+      `${BASE_URL}/subject_videos/${studentId}/${classId}/${subjectId}`,
+      VIDEOS_TRACKING: (studentId, classId) =>
+      `${BASE_URL}/vedios_tracking/${studentId}/${classId}`,
+
+    GENERAL_VIDEOS: (studentId, generalContentId) =>
+    `${BASE_URL}/general_content_vedios/${studentId}/${generalContentId}`,
+  GENERAL_VIDEOS_TRACKING: (studentId, generalContentId) =>
+    `${BASE_URL}/general_vedios_tracking/${studentId}/${generalContentId}`,
+  },
+   DASHBOARD: {
+   USER_CHART: (studentId, classId) =>
+      `${BASE_URL}/dashboard/${studentId}/${classId}`,
+   TOPIC_INTEREST: (studentId, classId) => 
+    `${BASE_URL}/dashboard/topic_interest/${studentId}/${classId}`,
+    WEEKLY_TRENDS: (studentId, classId) =>
+      `${BASE_URL}/dashboard/weekly_trends/${studentId}/${classId}`,
   },
 };
 

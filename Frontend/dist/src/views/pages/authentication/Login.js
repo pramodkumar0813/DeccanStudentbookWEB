@@ -11,6 +11,7 @@ import Avatar from '@components/avatar'
 import InputPasswordToggle from '@components/input-password-toggle'
 import { getHomeRouteForLoggedInUser } from '@utils'
 import { fetchClasses } from '../../../redux/classSlice'
+import themeConfig from '@configs/themeConfig'
 
 import {
   Container,
@@ -73,7 +74,6 @@ const Login = () => {
     handleSubmit,
     formState: { errors }
   } = useForm({ defaultValues })
-  // const { data: classes } = useSelector((state) => state.classes);
   const { data: classData } = useSelector((state) => state.classes);
   const source = skin === 'dark' ? illustrationsDark : illustrationsLight
 
@@ -92,13 +92,6 @@ const Login = () => {
     dispatch(fetchClasses());
   }, [dispatch]);
 
-//   useEffect(() => {
-//   if (classData.length > 0) {
-//     localStorage.setItem("classData", JSON.stringify(classData));
-//   }
-// }, [classData]);
-
- // Sync selectedClass with user class after signup/login
   useEffect(() => {
     const storedAuth = localStorage.getItem("authData")
     const authData = storedAuth ? JSON.parse(storedAuth) : null
@@ -109,88 +102,42 @@ const Login = () => {
       )
       if (matchedClass) {
         setSelectedClass(matchedClass)
-        console.log("✅ Preselected class after OTP or login:", matchedClass)
       }
     }
   }, [classData])
 
   return (
     <div>
-      <div className="hero-wrapper" style={{ height: '75px' }}>
-        <div className="d-flex align-items-center justify-content-between px-3 py-2">
-          <Link className="d-flex align-items-center text-decoration-none" to="/">
-            <svg viewBox="0 0 139 95" version="1.1" height="28">
-              <defs>
-                <linearGradient x1="100%" y1="10.5120544%" x2="50%" y2="89.4879456%" id="linearGradient-1">
-                  <stop stopColor="#000000" offset="0%" />
-                  <stop stopColor="#FFFFFF" offset="100%" />
-                </linearGradient>
-                <linearGradient x1="64.0437835%" y1="46.3276743%" x2="37.373316%" y2="100%" id="linearGradient-2">
-                  <stop stopColor="#EEEEEE" stopOpacity="0" offset="0%" />
-                  <stop stopColor="#FFFFFF" offset="100%" />
-                </linearGradient>
-              </defs>
-              <g fill="none" fillRule="evenodd">
-                <g transform="translate(-400, -178)">
-                  <g transform="translate(400, 178)">
-                    <path
-                      d="M0,0 L39.18,0 L69.34,32.25 L101.42,0 L138.78,0 V29.8C137.95,37.35 135.78,42.55 132.26,45.41C128.73,48.28 112.33,64.52 83.06,94.14 H56.27 L6.71,44.41 C2.46,39.98 0.34,35.10 0.34,29.80 C0.34,24.49 0.23,14.56 0,0 Z"
-                      fill="currentColor"
-                      className="text-primary"
-                    />
-                    <path
-                      d="M69.34,32.25 L101.42,0 H138.78 V29.8 C137.95,37.35 135.78,42.55 132.26,45.41 C128.73,48.28 112.33,64.52 83.06,94.14 H56.27 L32.84,70.5 L69.34,32.25 Z"
-                      fill="url(#linearGradient-1)"
-                      opacity="0.2"
-                    />
-                    <polygon
-                      fill="#000000"
-                      opacity="0.05"
-                      points="69.39 32.42 32.84 70.5 54.04 16.18"
-                    />
-                    <polygon
-                      fill="#000000"
-                      opacity="0.1"
-                      points="69.39 32.42 32.84 70.5 58.36 20.74"
-                    />
-                    <polygon
-                      fill="url(#linearGradient-2)"
-                      opacity="0.1"
-                      points="101.42 0 83.06 94.14 130.37 47.07"
-                    />
-                  </g>
-                </g>
-              </g>
-            </svg>
-            <h4 className="text-primary fw-bold mb-0 ms-2">StudentBook</h4>
-          </Link>
+    <div className="hero-wrapper" style={{ height: '75px' }}>
+  <div className="d-flex align-items-center justify-content-between px-3 py-2">
+    <Link
+      className="d-flex align-items-center text-decoration-none"
+      to="/"
+      onClick={e => e.preventDefault()}
+    >
+      <img src={themeConfig.app.appLogoImage} alt="logo" height={40} width={40} />
+      {/* <h4 className="text-primary fw-bold mb-0 ms-2">Student Book</h4> */}
+      <h2
+  className='mb-0'
+  style={{
+    paddingLeft: "1rem",
+    marginBottom: 0,
+    fontWeight: 600,
+    letterSpacing: "0.01rem",
+    fontSize: "1.45rem",
+    // background: "linear-gradient(45deg, #FF77FF, #00c6ff)",
+    background: "linear-gradient(90deg, #ee0979 25%, #00c6ff)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    animation: "fadein 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards",
+  }}
+>
+  {themeConfig.app.appName}
+</h2>
+
+    </Link>
 
           <div>
-{/* 
-          <Button
-  outline
-  color="primary"
-  className="me-2"
-  onClick={() => {
-    const storedAuth = localStorage.getItem("authData");
-    const token = storedAuth ? JSON.parse(storedAuth)?.accessToken : null;
- console.log("🔹 Stored Auth:", storedAuth);
-    console.log("🔹 Access Token:", token);
-    if (classes && classes.length > 0) {
-     console.log("🔹 Available classes:", classes);
-                  setSelectedClass(classes[0]);
-                  console.log("✅ Selected Class set to:", classes[0]);
-                }
-
-                if (token) {
-                  setPaymentOpen(true);
-                } else {
-                  setRegisterOpen(true);
-                }
-              }}
->
-  Sign Up
-</Button> */}
 
 <Button
   outline
@@ -203,7 +150,6 @@ const Login = () => {
     const authData = storedAuth ? JSON.parse(storedAuth) : null
     const token = authData?.accessToken
 
-    // Ensure selectedClass is synced with user's class
     const storedClasses = classData.length ? classData : JSON.parse(localStorage.getItem("classData")) || []
     let preselectedClass = null
 
@@ -213,7 +159,6 @@ const Login = () => {
       )
 
       if (preselectedClass) {
-        console.log("✅ Preselected class:", preselectedClass)
         setSelectedClass(preselectedClass)
       }
     }
@@ -242,6 +187,10 @@ const Login = () => {
             setRegisterOpen(false);
             setPaymentOpen(true);
           }}
+           openLogin={() => {
+    setRegisterOpen(false);   
+    setLoginModalOpen(true);  
+  }}
           selectedClass={selectedClass}
            setSelectedClass={setSelectedClass}
           preselectClass={true}
@@ -259,7 +208,15 @@ const Login = () => {
             setLoginModalOpen(false)
             setModalOpen(true)
           }}
+          openForgotPassword={() => {
+    setLoginModalOpen(false);
+    setForgotOpen(true);
+  }}
         />
+        <ForgotPassword
+  isOpen={forgotOpen}
+  toggle={() => setForgotOpen(!forgotOpen)}
+/>
 
       </div>
       <Container fluid className="d-flex flex-column flex-lg-row align-items-center justify-content-between px-5 pb-5 pt-2 hero-content">

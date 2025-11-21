@@ -5,13 +5,15 @@ import auth from './authentication'
 import profileSlice from './profileSlice'
 import classSlice from './classSlice'
 import contentSlice from './contentSlice'
+import dashboardSlice from './dashboardSlice'
 const rootReducer = {
   auth,
   navbar,
   layout,
   profile: profileSlice,
   classes: classSlice ,
-  content: contentSlice
+  content: contentSlice,
+  dashboard: dashboardSlice,
 }
 
 export default rootReducer

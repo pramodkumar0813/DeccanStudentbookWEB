@@ -68,6 +68,7 @@ const LayoutWrapper = props => {
         [routeMeta ? routeMeta.className : '']: routeMeta && routeMeta.className,
         'show-overlay': navbarStore.query.length
       })}
+      style={{background: "linear-gradient(135deg, #a8edea, #fed6e3)"}}
     >
       <div className='content-overlay'></div>
       <div className='header-navbar-shadow' />

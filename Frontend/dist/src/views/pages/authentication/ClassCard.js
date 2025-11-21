@@ -90,6 +90,8 @@ const Classcard = () => {
           slidesPerView={"auto"}
         >
           {classData.map((cls) => {
+            const isUserClass = registeredClassId === String(cls.id);
+  const isLoggedIn = Boolean(accessToken);
             const isDifferentClass = registeredClassId && !isUserClass && !isPaid && isLoggedIn;
 
             return (
@@ -222,6 +224,8 @@ const Classcard = () => {
           setIsPaymentOpen(true);
         }}
         selectedClass={selectedClass}
+          setSelectedClass={setSelectedClass}
+          preselectClass={true}
       />
 
       <PaymentModal

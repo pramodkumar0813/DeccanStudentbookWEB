@@ -35,12 +35,11 @@ const getImageUrl = (imagePath) => {
   if (!imagePath) return "/placeholder.jpg";
   if (imagePath.startsWith("http")) return imagePath;
 
-  // Ensure no double slashes
   return `${BASE_URL.replace(/\/+$/, "")}${imagePath}`;
 };
 
   return (
-    <Container className="py-5">
+    <Container fluid className="py-5">
       <h2 className="mb-5 text-center fw-bold text-primary">
         🌟 Explore Our Categories
       </h2>
@@ -54,11 +53,12 @@ const getImageUrl = (imagePath) => {
 
       <Row className="justify-content-center">
         {data?.content?.map((card, index) => {
-          console.log("Image path:", card.image, "Final URL:", getImageUrl(card.image));
+    
 return (
-    <Col sm="12" md="6" lg="4" xl="3" className="mb-4 d-flex" key={index}>
+    <Col xs="12" sm="6" md="6" lg="4" xl="3" className="mb-4 d-flex" key={index}>
             <Link
-              to={`/${card.name.toLowerCase().replace(/\s+/g, "")}`}
+           to={`/academy/${card.id}`}
+
               style={{ textDecoration: "none", color: "inherit", width: "100%" }}
             >
               <Card
@@ -91,13 +91,34 @@ return (
                   }}
                 />
                 <CardBody className="d-flex flex-column">
-                  <div className="d-flex justify-content-between align-items-center mb-2">
-                    <CardTitle tag="h5" className="fw-bold text-dark">
-                      {card.name}
-                    </CardTitle>
-                 <Badge color={card.tagColor} pill>
+                  {/* <div className="d-flex justify-content-between align-items-center mb-2"> */}
+                    <div
+    style={{
+      display: "flex",
+    flexDirection: "column",
+    gap: "20px",
+    }}
+  >
+                     <Badge color={card.tagColor} pill style={{fontSize: "0.75rem !important",
+  padding: "6px 10px",
+  display: "inline-block",
+  width: "auto !important",
+  whiteSpace: "nowrap",
+  }}>
     {card.sub_title}
   </Badge>
+                    <CardTitle tag="h5" className="fw-bold text-dark m-0" style={{
+      fontSize: "1.05rem",
+      display: "-webkit-box",
+      WebkitLineClamp: 2,
+      WebkitBoxOrient: "vertical",
+      overflow: "hidden",
+      textOverflow: "ellipsis",
+      minHeight: "48px",  
+    }}>
+                      {card.name}
+                    </CardTitle>
+
                   </div>
                   <CardText className="text-muted"
                     style={{

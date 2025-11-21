@@ -1,14 +1,13 @@
 import { lazy } from 'react'
-import YogaTips from '../../views/YogaTips'
-import Sports from '../../views/Sports'
-import Health from '../../views/Health'
 import CourseDetails from '../../views/CourseDetails'
+
 
 const DashboardAnalytics = lazy(() => import('../../views/dashboard/analytics'))
 const DashboardEcommerce = lazy(() => import('../../views/dashboard/ecommerce'))
 const MainPage = lazy(() => import('../../views/Mainpage'))
-const MySubjects = lazy(() => import('../../views/MySubjects'))
+const Academy = lazy(()=>import('../../views/Academy'))
 const Blogs = lazy(() => import('../../views/Blogs'))
+
 
 const DashboardRoutes = [
   {
@@ -27,28 +26,16 @@ const DashboardRoutes = [
     path: '/mainpage',
     element: <MainPage />
   },
-     {
-    path: '/mysubjects',
-    element: <MySubjects />
-  },
-      {
-    path: '/yogatips',
-    element: <YogaTips />
-  },
-      {
-    path: '/sports',
-    element: <Sports />
-  },
-       {
-    path: '/health',
-    element: <Health />
-  },
+
+{path:"/academy", element:<Academy />},
+ { path: '/academy/:id', element: <Academy /> },
+
   {
     path: '/blogs',
     element: <Blogs />
   },
   {
-    path: 'coursedetails/:id',
+    path: '/coursedetails/:id',
     element: <CourseDetails/>
   }
 ]

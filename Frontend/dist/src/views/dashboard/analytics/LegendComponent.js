@@ -3,7 +3,7 @@ import { Row, Col } from 'reactstrap';
 const LegendComponent = ({ data }) => (
   <Row>
     {data.map((item, index) => (
-      <Col xs="6" key={index} className="mb-3"> {/* Two columns layout */}
+      <Col xs="6" key={index} className="mb-1"> {/* Two columns layout */}
         <div className="d-flex align-items-start">
           {/* Circle Icon */}
           <span

@@ -5,7 +5,7 @@ import toast from "react-hot-toast";
 import { safeParseLocalStorage } from "../utils/storage";
 
 const resolveIds = (studentId, classId, state) => {
-  const profile = state.studentProfile?.data;
+  const profile = state.profile?.data;
 console.log(profile);
 
   const resolved = {
@@ -34,8 +34,6 @@ export const fetchStudentProfile = createAsyncThunk(
   "studentProfile/fetch",
   async ({ studentId, classId }, { getState, rejectWithValue }) => {
     try {
-      // const token =
-      //   getState().auth?.accessToken || localStorage.getItem("accessToken");
      const token = getState().auth?.accessToken;
       if (!token) return rejectWithValue("No auth token found");
 
@@ -59,8 +57,6 @@ export const updateStudentProfile = createAsyncThunk(
   "studentProfile/update",
   async ({ studentId, classId, payload }, { getState, rejectWithValue }) => {
     try {
-      // const token =
-      //   getState().auth?.accessToken || localStorage.getItem("accessToken");
      const token = getState().auth?.accessToken;
       if (!token) return rejectWithValue("No auth token found");
 
@@ -85,8 +81,6 @@ export const uploadStudentProfileImage = createAsyncThunk(
   "studentProfile/uploadImage",
   async ({ studentId, classId, file }, { getState, rejectWithValue }) => {
     try {
-      // const token =
-      //   getState().auth?.accessToken || localStorage.getItem("accessToken");
       const token = getState().auth?.accessToken;
       if (!token) return rejectWithValue("No auth token found");
 
@@ -115,8 +109,6 @@ export const removeStudentProfileImage = createAsyncThunk(
   "studentProfile/removeImage",
   async ({ studentId, classId }, { getState, rejectWithValue }) => {
     try {
-      // const token =
-      //   getState().auth?.accessToken || localStorage.getItem("accessToken");
       const token = getState().auth?.accessToken;
       if (!token) return rejectWithValue("No auth token found");
 
@@ -144,8 +136,6 @@ export const sendPhoneOtp = createAsyncThunk(
   "studentProfile/sendPhoneOtp",
   async ({ studentId, classId, newPhone }, { getState, rejectWithValue }) => {
     try {
-      // const token =
-      //   getState().auth?.accessToken || localStorage.getItem("accessToken");
        const token = getState().auth?.accessToken;
       if (!token) return rejectWithValue("No auth token found");
 
@@ -166,8 +156,8 @@ export const sendPhoneOtp = createAsyncThunk(
 );
 
 //Resend OTP
-export const resendOtp = createAsyncThunk(
-  "auth/resendOtp",
+export const resendnewPhoneOtp = createAsyncThunk(
+  "auth/resendnewPhoneOtp",
   async (newPhone, { rejectWithValue }) => {
     try {
       const response = await api.post(API_ENDPOINTS.AUTH.RESEND_OTP, { phone_number: newPhone }, {
@@ -191,7 +181,6 @@ export const verifyPhoneOtp = createAsyncThunk(
         otp: otp,
       });
 
-      // Update profile locally after verification
       dispatch(updateStudentProfile({ studentId, classId, payload: { phone_number: newPhone } }));
 
       toast.success("Phone number verified successfully");
@@ -234,7 +223,6 @@ const profileSlice = createSlice({
       .addCase(fetchStudentProfile.fulfilled, (state, action) => {
         state.loading = false;
         state.data = action.payload.data;
-        // localStorage.setItem("studentProfileData", JSON.stringify(state.data));
       saveProfile(state.data);
       })
       .addCase(fetchStudentProfile.rejected, (state, action) => {
@@ -250,7 +238,6 @@ const profileSlice = createSlice({
       .addCase(updateStudentProfile.fulfilled, (state, action) => {
         state.loading = false;
         state.data = action.payload?.data || action.payload;
-        // localStorage.setItem("studentProfileData", JSON.stringify(state.data));
       saveProfile(state.data);
       })
       .addCase(updateStudentProfile.rejected, (state, action) => {
@@ -279,7 +266,6 @@ const profileSlice = createSlice({
           }
         }
 
-        // localStorage.setItem("studentProfileData", JSON.stringify(state.data));
       saveProfile(state.data);
       })
 
@@ -315,9 +301,9 @@ const profileSlice = createSlice({
         state.loading = false;
         state.error = action.payload;
       })
-      .addCase(resendOtp.pending, (state) => { state.otpLoading = true; state.error = null; })
-      .addCase(resendOtp.fulfilled, (state) => { state.otpLoading = false; })
-      .addCase(resendOtp.rejected, (state, action) => { state.otpLoading = false; state.error = action.payload; })
+      .addCase(resendnewPhoneOtp.pending, (state) => { state.otpLoading = true; state.error = null; })
+      .addCase(resendnewPhoneOtp.fulfilled, (state) => { state.otpLoading = false; })
+      .addCase(resendnewPhoneOtp.rejected, (state, action) => { state.otpLoading = false; state.error = action.payload; })
 
   },
 });

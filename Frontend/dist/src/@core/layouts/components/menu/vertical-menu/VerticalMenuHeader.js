@@ -54,14 +54,25 @@ const VerticalMenuHeader = props => {
             <span className='brand-logo'>
               <img src={themeConfig.app.appLogoImage} alt='logo' />
             </span>
-            <h2 className='brand-text mb-0'>{themeConfig.app.appName}</h2>
+            <h2 className='mb-0'   style={{
+    paddingLeft: "1rem",
+    marginBottom: 0,
+    fontWeight: 600,
+    letterSpacing: "0.01rem",
+    fontSize: "1.45rem",
+    // background: "linear-gradient(45deg, #FF77FF, #00c6ff)",
+    background: "linear-gradient(90deg, #ee0979 25%, #00c6ff)",
+    WebkitBackgroundClip: "text",
+    WebkitTextFillColor: "transparent",
+    animation: "fadein 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) forwards",
+  }}>{themeConfig.app.appName}</h2>
           </NavLink>
         </li>
         <li className='nav-item nav-toggle'>
-          <div className='nav-link modern-nav-toggle cursor-pointer'>
+          {/* <div className='nav-link modern-nav-toggle cursor-pointer'>
             <Toggler />
             <X onClick={() => setMenuVisibility(false)} className='toggle-icon icon-x d-block d-xl-none' size={20} />
-          </div>
+          </div> */}
         </li>
       </ul>
     </div>

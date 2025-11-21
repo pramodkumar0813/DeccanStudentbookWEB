@@ -21,7 +21,6 @@ const Profile = () => {
 
   const authData = useSelector((state) => state.auth?.userData || state.auth?.authData?.user);
   const studentId = authData?.student_id;
-  // const classId = authData?.course_id || authData?.student_class || profile?.student_packages?.[0]?.course_id;
 const classId =
   authData?.student_class ||
   profile?.class_id ||
@@ -42,7 +41,6 @@ const classId =
     }
   }, [dispatch, studentId, classId]);
 
-  // --- Log profileState changes ---
   useEffect(() => {
     console.log("Profile state changed:", profileState);
   }, [profileState]);

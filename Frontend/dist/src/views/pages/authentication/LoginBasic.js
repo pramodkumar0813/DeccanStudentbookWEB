@@ -62,7 +62,7 @@ const LoginBasic = ({ isOpen, toggle, openRegister, openForgotPassword }) => {
   return (
     <Modal isOpen={isOpen} toggle={toggle} centered>
       <ModalHeader toggle={toggle}>Login</ModalHeader>
-      <ModalBody>
+      <ModalBody className="auth-modal">
         <Form onSubmit={handleSubmit(onSubmit)}>
           <div className="mb-2">
             <Label for="username">Phone Number</Label>

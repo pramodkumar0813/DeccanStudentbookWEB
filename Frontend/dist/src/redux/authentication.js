@@ -47,7 +47,6 @@ export const signupUser = createAsyncThunk(
       const response = await api.post(
         API_ENDPOINTS.AUTH.REGISTER,
         payload,
-        // { headers: { "Content-Type": "application/json" } }
       );
 
       return { message: response.data.message, registrationData: payload };
@@ -57,12 +56,50 @@ export const signupUser = createAsyncThunk(
   }
 );
 
+// --- Fetch Board List ---
+export const fetchBoards = createAsyncThunk(
+  "auth/fetchBoards",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(API_ENDPOINTS.AUTH.BOARD_LIST);
+      // console.log('Boards from API:', res.data)
+      if (Array.isArray(res.data?.data)) {
+        res.data.data.forEach((b, i) =>
+          console.log(`Board [${i}]:`, b)
+        );
+      }
+
+      return res.data.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Failed to fetch boards");
+    }
+  }
+);
+
+// --- Fetch State List ---
+export const fetchStates = createAsyncThunk(
+  "auth/fetchStates",
+  async (_, { rejectWithValue }) => {
+    try {
+      const res = await api.get(API_ENDPOINTS.AUTH.STATE_LIST);
+      // console.log("✅ States API Response:", res.data);
+
+      if (Array.isArray(res.data?.data)) {
+        res.data.data.forEach((s, i) =>
+          console.log(`State [${i}]:`, s)
+        );
+      }
+      return res.data.data;
+    } catch (err) {
+      return rejectWithValue(err.response?.data || "Failed to fetch states");
+    }
+  }
+);
+
 
 export const verifyOtp = createAsyncThunk("auth/verifyOtp", async (otpData, { rejectWithValue }) => {
   try {
     const response = await api.post(API_ENDPOINTS.AUTH.VERIFY_OTP, otpData); 
-      // headers: { "Content-Type": "application/json" },
-    // });
     return response.data;
   } catch (err) {
     return rejectWithValue(err.response?.data || err.message);
@@ -72,8 +109,6 @@ export const verifyOtp = createAsyncThunk("auth/verifyOtp", async (otpData, { re
 export const resendOtp = createAsyncThunk("auth/resendOtp", async (phone_number, { rejectWithValue }) => {
   try {
     const response = await api.post(API_ENDPOINTS.AUTH.RESEND_OTP, { phone_number }); 
-      // headers: { "Content-Type": "application/json" },
-    // });
     return response.data;
   } catch (err) {
     return rejectWithValue(err.response?.data || err.message);
@@ -83,9 +118,6 @@ export const resendOtp = createAsyncThunk("auth/resendOtp", async (phone_number,
 export const createOrder = createAsyncThunk("auth/createOrder", async (_, { getState, rejectWithValue }) => {
   try {
     const { auth } = getState();
-    // const { accessToken, userData, registrationData } = auth;
-
-    // if (!accessToken) return rejectWithValue("User not authenticated.");
      const { userData, registrationData } = auth;
     if (!registrationData && !userData) return rejectWithValue("Registration data missing.");
 
@@ -95,7 +127,6 @@ export const createOrder = createAsyncThunk("auth/createOrder", async (_, { getS
     const res = await api.post(
       API_ENDPOINTS.PAYMENT.CREATE_ORDER,
       { class_id: studentClass, price: 1000 },
-      // { headers: { Authorization: `Bearer ${accessToken}` } }
     );
 
     return res.data.data;
@@ -119,7 +150,6 @@ export const loginUser = createAsyncThunk(
         is_paid: !!is_paid,
         student_id: student_id ?? null,
         class_id: class_id ?? null,
-        // student_package_id: student_package_id ?? null,
       };
       const authData = saveAuthData({
         accessToken: access,
@@ -162,33 +192,28 @@ export const forgotPassword = createAsyncThunk(
 );
 
 
-
 export const logoutUser = createAsyncThunk(
   "auth/logoutUser",
-  async (_, { getState, rejectWithValue }) => {
+  async (_, { rejectWithValue }) => {
     try {
-      const { accessToken, refreshToken } = getState().auth;
-
-      if (!accessToken || !refreshToken) {
-          clearAuthData();
+      const authData = JSON.parse(localStorage.getItem("authData")) || {};
+      if (!authData.accessToken || !authData.refreshToken) {
+        clearAuthData();
         return rejectWithValue("No active session");
       }
 
       const response = await api.post(
         API_ENDPOINTS.AUTH.LOGOUT,
-        { refresh: refreshToken },
+        { refresh: authData.refreshToken },
         {
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${accessToken}`,
+            Authorization: `Bearer ${authData.accessToken}`,
           },
         }
       );
-  clearAuthData();
-      if (response.data?.message_type === "error") {
-        return rejectWithValue(response.data.message);
-      }
 
+      clearAuthData();
       return response.data;
     } catch (error) {
       clearAuthData();
@@ -205,19 +230,20 @@ const initialState = {
   registrationData: null,
   otpVerified: false,
   orderData: null,
-  // accessToken: initialAuthData?.accessToken || null,
-  // refreshToken: initialAuthData?.refreshToken || null,
-  // userData: initialAuthData?.user || null,
   accessToken: safeParseLocalStorage("authData")?.accessToken || null,
   refreshToken: safeParseLocalStorage("authData")?.refreshToken || null,
   userData: safeParseLocalStorage("authData")?.user || null,
   classes: [],
 classesLoading: false,
 classesError: null,
-
+ boards: [],
+  boardsLoading: false,
+  boardsError: null,
+  states: [],
+  statesLoading: false,
+  statesError: null,
 }
 
-// Helper to reset auth state
 const resetAuthState = () => ({
   ...initialState,
   accessToken: null,
@@ -233,31 +259,14 @@ const authSlice = createSlice({
    reducers: {
     logout: (state) => {
       Object.assign(state, resetAuthState());
-      // localStorage.removeItem("authData");
       clearAuthData();
     },
-    // updateUserData: (state, action) => {
-    //   const updatedUser = action.payload;
-    //   state.userData = { ...state.userData, ...updatedUser };
-    //   const existingAuthData = JSON.parse(localStorage.getItem("authData")) || {};
-    //   localStorage.setItem(
-    //     "authData",
-    //     JSON.stringify({ ...existingAuthData, user: { ...(existingAuthData.user || {}), ...updatedUser } })
-    //   );
-    // },
+
     updateUserData: (state, action) => {
-  // if (!state.userData) return; // do nothing if user is logged out
 
   const updatedUser = action.payload;
   state.userData = { ...state.userData, ...updatedUser };
 
-  // const authData = {
-  //   accessToken: state.accessToken,
-  //   refreshToken: state.refreshToken,
-  //   user: state.userData,
-  // };
-
-  // localStorage.setItem("authData", JSON.stringify(authData));
   saveAuthData({
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
@@ -303,6 +312,33 @@ updateTokens: (state, action) => {
         state.loading = false;
         state.error = action.payload?.message || "Registration failed";
       })
+
+      .addCase(fetchBoards.pending, (state) => {
+  state.boardsLoading = true;
+  state.boardsError = null;
+})
+.addCase(fetchBoards.fulfilled, (state, action) => {
+  state.boardsLoading = false;
+  state.boards = action.payload;
+})
+.addCase(fetchBoards.rejected, (state, action) => {
+  state.boardsLoading = false;
+  state.boardsError = action.payload;
+})
+
+.addCase(fetchStates.pending, (state) => {
+  state.statesLoading = true;
+  state.statesError = null;
+})
+.addCase(fetchStates.fulfilled, (state, action) => {
+  state.statesLoading = false;
+  state.states = action.payload;
+})
+.addCase(fetchStates.rejected, (state, action) => {
+  state.statesLoading = false;
+  state.statesError = action.payload;
+})
+
 
       // OTP
       .addCase(verifyOtp.pending, (state) => { state.loading = true; state.error = null })
@@ -384,13 +420,10 @@ updateTokens: (state, action) => {
       .addCase(logoutUser.fulfilled, (state) => {
         console.log("Clearing auth state and localStorage");
         Object.assign(state, resetAuthState());
-        // localStorage.removeItem("authData");
         clearAuthData();
-        // toast.success("Logout successful");
       })
       .addCase(logoutUser.rejected, (state, action) => {
         Object.assign(state, resetAuthState());
-        // localStorage.removeItem("authData");
          clearAuthData();
         toast.error(action.payload || "Logout failed");
       });

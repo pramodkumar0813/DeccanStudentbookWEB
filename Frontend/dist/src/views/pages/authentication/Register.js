@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { useDispatch, useSelector } from "react-redux";
 import { AbilityContext } from '@src/utility/context/Can'
@@ -19,7 +19,7 @@ import {
 import { Facebook, Twitter, Mail, GitHub } from "react-feather";
 import "@styles/react/pages/page-authentication.scss";
 import InputPasswordToggle from '@components/input-password-toggle'
-import { fetchClasses, signupUser, verifyOtp, resendOtp } from "../../../redux/authentication";
+import { fetchClasses, signupUser, verifyOtp, resendOtp, fetchBoards, fetchStates } from "../../../redux/authentication";
 import toast from 'react-hot-toast';
 
 const defaultValues = {
@@ -36,7 +36,7 @@ const defaultValues = {
 const Register = ({ isOpen, toggle, openPayment, openLogin, selectedClass, preselectClass = false }) => {
   const ability = useContext(AbilityContext)
   const dispatch = useDispatch();
-  const { registrationData, classes, classLoading, classError } = useSelector((state) => state.auth);
+  const { registrationData, classes, classLoading, classError, boards, states, boardsLoading, statesLoading } = useSelector((state) => state.auth);
   const { loading, error, success, otpVerified } = useSelector((state) => state.auth);
   // const [classes, setClasses] = useState([]);
   // const [classLoading, setClassLoading] = useState(true);
@@ -80,7 +80,12 @@ const Register = ({ isOpen, toggle, openPayment, openLogin, selectedClass, prese
     if (!classes?.length) {
       dispatch(fetchClasses());
     }
-  }, [dispatch, classes.length]);
+     if (!boards?.length) dispatch(fetchBoards());
+  if (!states?.length) dispatch(fetchStates());
+  }, [dispatch, classes.length, boards?.length, states?.length]);
+
+  // console.log("States:", states);
+// console.log("Boards:", boards);
 
    useEffect(() => {
     if (isOpen) {
@@ -94,6 +99,26 @@ const Register = ({ isOpen, toggle, openPayment, openLogin, selectedClass, prese
     }
   }, [isOpen, selectedClass, preselectClass, reset]);
 
+const selectedState = watch("state");
+
+const filteredBoards = useMemo(() => {
+  if (!selectedState || !boards) return [];
+
+  const stateBoards = boards[selectedState] || [];
+
+  const allBoards = Object.values(boards).flat();
+  const cbseBoard = allBoards.find((b) =>
+    b.name.toLowerCase().includes("central board of secondary education") 
+  );
+
+  const uniqueBoards = cbseBoard
+    ? [cbseBoard, ...stateBoards.filter((b) => b.id !== cbseBoard.id)]
+    : stateBoards;
+
+  return uniqueBoards;
+}, [boards, selectedState]);
+
+
 
   const onSubmit = async (data) => {
     const payload = {
@@ -102,6 +127,8 @@ const Register = ({ isOpen, toggle, openPayment, openLogin, selectedClass, prese
       lastName: data.lastName,
       phone: data.phone,
       classLevel: data.classLevel,
+      board_id: data.board,
+  state_id: data.state,
       password: data.password,
       confirmPassword: data.confirmPassword,
     };
@@ -189,7 +216,7 @@ const Register = ({ isOpen, toggle, openPayment, openLogin, selectedClass, prese
       style={{ maxWidth: "900px", width: "95%", maxHeight: "90vh" }}
     >
       <ModalHeader toggle={toggle} className="border-0 pb-0" />
-      <ModalBody style={{ padding: 0 }}>
+      <ModalBody className="auth-modal" style={{ padding: 0 }}>
         <Row className="g-0 h-100">
           <Col
             md="6"
@@ -324,6 +351,59 @@ const Register = ({ isOpen, toggle, openPayment, openLogin, selectedClass, prese
                     />
                     <FormFeedback>{errors.email?.message}</FormFeedback>
                   </FormGroup>
+
+                  {/* State Dropdown */}
+<FormGroup>
+  <Label>State</Label>
+  <Controller
+    name="state"
+    control={control}
+    rules={{ required: "Please select your state" }}
+    render={({ field }) => (
+      <Input type="select" {...field} invalid={!!errors.state} disabled={statesLoading}>
+        <option value="">Select State</option>
+        {statesLoading && <option disabled>Loading states...</option>}
+        {!statesLoading &&
+          states.map((st) => (
+            <option key={st.id} value={st.id}>
+              {st.name}
+            </option>
+          ))}
+      </Input>
+    )}
+  />
+  <FormFeedback>{errors.state?.message}</FormFeedback>
+</FormGroup>
+
+{/* Board Dropdown */}
+<FormGroup>
+  <Label>Board</Label>
+  <Controller
+    name="board"
+    control={control}
+    rules={{ required: "Please select your board" }}
+    render={({ field }) => (
+     <Input
+  type="select"
+  {...field}
+  invalid={!!errors.board}
+  disabled={boardsLoading}
+>
+  <option value="">Select Board</option>
+  {boardsLoading && <option disabled>Loading boards...</option>}
+  {!boardsLoading && Array.isArray(filteredBoards) &&
+    filteredBoards.map((board) => (
+      <option key={board.id} value={board.id}>
+        {board.name}
+      </option>
+    ))
+  }
+</Input>
+
+    )}
+  />
+  <FormFeedback>{errors.board?.message}</FormFeedback>
+</FormGroup>
 
                   {/* Class */}
                   <FormGroup>

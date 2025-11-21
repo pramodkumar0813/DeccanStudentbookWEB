@@ -142,7 +142,7 @@ const HeroBanner = () => {
           expert educators and structured courses.
         </p>
 
-        <div className="d-flex flex-wrap gap-4 mt-4 features">
+        <div className="d-flex flex-wrap gap-3 mt-4 features" style={{marginRight: "2rem"}}>
           <div className="feature-box text-center">
             <h5 className="mb-1">⭐</h5>
             <p className="mb-0 fw-semibold">Quality Teachers</p>
@@ -159,14 +159,24 @@ const HeroBanner = () => {
           </div>
         </div>
 
-        <div className="mt-4 d-flex gap-3">
+        {/* <div className="mt-4 d-flex gap-3">
           <Button color="primary" size="lg" className="shadow-sm rounded-pill">
             Get Started
           </Button>
           <Button outline color="dark" size="lg" className="rounded-pill border-2">
             ▶ Watch Demo
           </Button>
-        </div>
+        </div> */}
+<div className="mt-4 d-flex flex-column flex-sm-row gap-3">
+  <Button color="primary" size="lg" className="shadow-sm rounded-pill">
+    Get Started
+  </Button>
+  <Button outline color="dark" size="lg" className="rounded-pill border-2">
+    ▶ Watch Demo
+  </Button>
+</div>
+
+
       </div>
 
       {/* Right Side Image */}

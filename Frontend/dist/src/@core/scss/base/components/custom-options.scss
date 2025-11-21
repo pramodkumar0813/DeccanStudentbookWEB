@@ -39,3 +39,9 @@
     }
   }
 }
+
+.auth-modal input::-ms-reveal,
+.auth-modal input::-ms-clear,
+.auth-modal input[type="password"]::-webkit-textfield-decoration-container {
+  display: none !important;
+}
